@@ -34,7 +34,9 @@ export default function App() {
     <div className="flex-1 flex flex-col h-full overflow-hidden relative select-none">
       {/* Active Tab Screen */}
       <main className="flex-1 flex flex-col overflow-hidden relative">
-        {activeTab === 'home' && <HomeView />}
+        {activeTab === 'home' && (
+          <HomeView onGoToDiscover={() => setActiveTab('discover')} />
+        )}
 
         {activeTab === 'discover' && (
           <DiscoverDeck
