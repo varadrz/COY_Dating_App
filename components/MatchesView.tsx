@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Heart, Sparkles, RefreshCw, Flame } from 'lucide-react';
+import { Heart, Sparkles, RefreshCw, Flame, ChevronRight } from 'lucide-react';
 import { MatchRecord } from '@/lib/db';
+import { MatchDetailModal } from './MatchDetailModal';
 
 interface MatchesViewProps {
   onGoToDiscover: () => void;
@@ -15,6 +16,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
 }) => {
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedMatch, setSelectedMatch] = useState<MatchRecord | null>(null);
 
   const fetchMatches = async () => {
     try {
@@ -38,7 +40,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-neutral-950">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-neutral-950 relative">
       {/* Header */}
       <div className="px-6 py-4 flex items-center justify-between border-b border-neutral-800/80 bg-neutral-900/60 backdrop-blur-md">
         <div>
@@ -49,7 +51,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
             </span>
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Mutual connections on Coy
+            Mutual connections on Coy (tap to view profile)
           </p>
         </div>
         <button
@@ -91,7 +93,15 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
             {matches.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center p-3 rounded-2xl bg-neutral-900 border border-neutral-800/80 hover:border-neutral-700 transition-all shadow-sm"
+                onClick={() => setSelectedMatch(item)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    setSelectedMatch(item);
+                  }
+                }}
+                className="flex items-center p-3 rounded-2xl bg-neutral-900 border border-neutral-800/80 hover:border-rose-500/40 hover:bg-neutral-850 active:scale-[0.98] transition-all shadow-sm cursor-pointer group"
               >
                 {/* Avatar */}
                 <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 relative border border-neutral-700">
@@ -102,7 +112,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
                     onError={(e) => {
                       e.currentTarget.src = `https://api.dicebear.com/9.x/notionists/svg?seed=${item.profile.id}`;
                     }}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-neutral-900" />
                 </div>
@@ -110,7 +120,7 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
                 {/* Details */}
                 <div className="ml-3.5 flex-1 min-w-0">
                   <div className="flex items-baseline justify-between mb-0.5">
-                    <h4 className="text-sm font-bold text-white truncate">
+                    <h4 className="text-sm font-bold text-white truncate group-hover:text-rose-400 transition-colors">
                       {item.profile.name}, {item.profile.age}
                     </h4>
                     <span className="text-[10px] text-neutral-400 flex-shrink-0">
@@ -135,11 +145,22 @@ export const MatchesView: React.FC<MatchesViewProps> = ({
                     ))}
                   </div>
                 </div>
+
+                {/* Arrow Icon */}
+                <div className="ml-2 text-neutral-600 group-hover:text-neutral-300 transition-colors flex-shrink-0">
+                  <ChevronRight size={18} />
+                </div>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      {/* Match Detail Modal / Bottom Sheet */}
+      <MatchDetailModal
+        match={selectedMatch}
+        onClose={() => setSelectedMatch(null)}
+      />
     </div>
   );
 };
